@@ -1,0 +1,32 @@
+# ════════════════════════════════════════════════════════════════════
+# .gitignore — simulador-riesgo-exportador
+# Generado por el notebook de publicación. Perfil: monorepo
+# ════════════════════════════════════════════════════════════════════
+
+# ── Python ──────────────────────────────────────────────────────────
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+*.egg-info/
+.venv/
+venv/
+
+# ── Node / Vite ─────────────────────────────────────────────────────
+node_modules/
+dist/
+.vite/
+coverage/
+*.local
+
+# ── Editores / SO ───────────────────────────────────────────────────
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# ── Secretos — NUNCA deben llegar a git ─────────────────────────────
+.env
+.env.local
+.env.*.local

@@ -1,0 +1,66 @@
+# Despliegue automático en GitHub Pages.
+#
+# Requisito único (una vez): en el repositorio, Settings → Pages →
+# Source: "GitHub Actions". Después, cada push a `main` compila y publica
+# en https://<usuario>.github.io/<repositorio>/
+#
+# El `--base` se fija automáticamente al nombre del repositorio: es lo que
+# hace que los assets carguen bien bajo la subruta de GitHub Pages sin
+# tocar vite.config.ts (guía oficial: https://vite.dev/guide/static-deploy).
+
+name: Desplegar en GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  compilar:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Traer el código
+        uses: actions/checkout@v4
+
+      - name: Preparar Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Instalar dependencias (desde lockfile)
+        run: npm ci
+
+      - name: Ejecutar la suite de paridad (21 pruebas)
+        run: npm test
+
+      - name: Compilar con base de subruta del repositorio
+        run: npm run build -- --base="/${{ github.event.repository.name }}/"
+
+      - name: Configurar Pages
+        uses: actions/configure-pages@v5
+
+      - name: Subir artefacto
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  publicar:
+    needs: compilar
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.despliegue.outputs.page_url }}
+    steps:
+      - name: Publicar en GitHub Pages
+        id: despliegue
+        uses: actions/deploy-pages@v4
